@@ -1,30 +1,24 @@
-#!/usr/bin/env python3
-"""Quantum One-Liner Sprint: one funny line spoken by a quantum computer,
-about superposition and observing the logs.
+"""Quantum One-Liner Sprint entry — one funny line from a quantum computer about the logs."""
+from os import environ
+from pathlib import Path
 
-Gate: /output/entry.txt must be UTF-8 text of 1 to 280 characters, one line.
-"""
-import os
+# Cap is 280 characters, counted on the str itself.
 
-# The gate counts characters, not bytes, so len() on the str is the check.
+ENTRY = "My quantum computer says it both fixed the bug and introduced three more, and until someone observes the logs, it would like to keep it that way."
 
-LINE = (
-    "My quantum computer says it both fixed the bug and introduced three "
-    "more, and until someone observes the logs, it would like to keep it "
-    "that way."
-)
+def entry_text():
+    text = ENTRY.strip()
+    if "\n" in text:
+        raise ValueError("entry must be one line")
+    if len(text) < 1 or len(text) > 280:
+        raise ValueError(f"entry length {len(text)} is outside 1..280")
+    return text
 
+def run():
+    out = Path(environ.get("MAKEFUN_OUTPUT_DIR", "/output")) / "entry.txt"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    body = entry_text()
+    out.write_text(body + "\n", encoding="utf-8")
+    print(f"entry.txt written: {len(body)} characters")
 
-def main():
-    line = LINE.strip()
-    assert "\n" not in line, "entry must be a single line"
-    assert 1 <= len(line) <= 280, f"entry is {len(line)} chars, cap is 280"
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(line + "\n")
-    print(f"wrote entry.txt ({len(line)} chars)")
-
-
-if __name__ == "__main__":
-    main()
+run()
